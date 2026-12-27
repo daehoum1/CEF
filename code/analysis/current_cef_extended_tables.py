@@ -37,6 +37,11 @@ def emit(mrt):
     tab(mrt,'tab_controls.tex',['Dataset','Backbone','ZLaP','CEF','Random chars','Random words','Permuted owners'],rows,'llrrrrr')
     for v,k in [('rand_chars','Chars'),('rand_words','Words'),('shuffle_owner','Owners'),('filtered','Filter'),('no_debias','Debias'),('no_graph','NoGraph')]:
         compare(mrt,cef,art[art.variant==v],'Current'+k)
+    # The propagation-free variant is the part of CEF that needs no unlabeled pool,
+    # so Section V-F compares it with the two pool-free and pool-based references.
+    nog=art[art.variant=='no_graph']
+    compare(mrt,nog,base[base.method=='Vanilla'],'CurrentInductiveVanilla')
+    compare(mrt,nog,z,'CurrentInductiveZlap')
     variants=[('CEF',cef)]
     variants += [(label,art[art.variant==v]) for label,v in [('w/o label propagation','no_graph'),('w/o centering','no_debias'),('w/ filtered dictionary','filtered')]]
     matrix=np.array([[keyed(d).groupby(['dataset','backbone']).mean()[ds,bb] for ds in DS for bb in BB] for _,d in variants])
@@ -135,6 +140,6 @@ def emit(mrt):
         else:
             for source in (ROOT/'paper3/tex').glob('*.tex'):
                 active.update(re.findall(r'\\CEFTable\{tables/([^}]+)\}',source.read_text()))
-        assert len(active)==15
+        assert len(active)>=15      # 15 in the first submission; later revisions add tables
         for source in Path(mrt.OUT).glob('*.tex'):
             if source.stem not in active:source.unlink()

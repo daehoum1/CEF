@@ -328,8 +328,11 @@ def main():
     # ── every macro referenced in the manuscript must exist ───────────────
     defined = set(re.findall(r"\\newcommand\{\\(R[A-Za-z]+)\}", mac))
     used = set()
+    # Derived trees: the extracted submitted baseline and the latexdiff output, whose
+    # preamble contains \RequirePackage.
+    skip = ("supplementary_material", "highlighted", os.path.join("revision1", "tools"))
     for root, _, files in os.walk(PAPER):
-        if "supplementary_material" in root:
+        if any(part in root for part in skip):
             continue
         for fname in files:
             if fname.endswith(".tex") and fname != "review_numbers.tex":

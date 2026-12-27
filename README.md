@@ -1,15 +1,16 @@
 # Concept-Evidence Fusion (CEF)
 
-Code for **"Concept-Evidence Fusion for Zero-Shot Style Classification"**
+Code for **"Art-Historical Concept-Evidence Fusion for Training-Free Painting Style Classification"**
 (Yoorim Kim, Jungyeob Han, Daeho Um), under review at IEEE Access.
 
-CEF is a training-free, transductive method for zero-shot painting style
-classification with frozen vision-language models. It turns an LLM-generated
+CEF is a training-free, transductive method for painting style classification with
+frozen vision-language models. It turns an LLM-generated
 concept dictionary into class evidence through two branches — dense
 image-phrase affinities and class-level text prototypes — and fuses that evidence
 with the zero-shot scores inside a label-propagation graph. "Training-free" means
 that no model parameters are trained or fine-tuned; configurations are selected on
-a labeled validation split, as described in Section V-A of the paper.
+a labeled validation split, as described in Section V-A of the paper. Most of the
+gain comes from dictionary phrases that name representative artists.
 
 ## Contents
 
@@ -62,12 +63,32 @@ regenerated table against the reported one. It needs no image dataset, no GPU, n
 network and no API key, and finishes in a few minutes. Expected result:
 
 ```
-Reproduced and matched 15 referenced tables.
+Reproduced and matched 21 referenced tables.
 ```
 
 Analysis and verification were run with Python 3.10.13 on Linux (glibc 2.35),
-NumPy 1.26.3, pandas 2.3.3 and SciPy 1.15.3; each result folder of the archive
-carries an `environment.json` recording the environment of that run.
+NumPy 1.26.3, pandas 2.3.3 and SciPy 1.15.3. The cost and
+`round4` result folders of the archive carry an `environment.json` for their runs.
+
+The archive must be the one of the second revision; the entry script expects its layout.
+
+## Scripts of the second revision
+
+| Question | Script |
+|---|---|
+| Named references versus visual descriptions | `r6_named_prepare.py`, `r6_named_run.py`, `r6_named_tables.py` |
+| Overlap between named painters and test artists | `r7_artist_overlap_v2.py` (reads `r7_predictions.py`) |
+| Dictionary without the painters of the test subset | `r7_strict_dict_v2.py` |
+| 1% and 2% label budgets | `r7_labels.py --phase labels` |
+| Logistic regression and Tip-Adapter on the same labels | `r7_probe_v2.py`, `r7_tip.py`, `r7_lr_bound.py` |
+| Pool size and added non-art images | `r7_pool_v2.py` |
+| New dictionaries with ten phrases per style | `r7_ten_draws.py` |
+| Gain per style | `r7_per_style.py` |
+| Encoding cost | `r7_encoding_cost.py` |
+
+`r7_lr_bound.py` selects on test labels. It gives an upper bound for that baseline and
+selects no reported method. Tip-Adapter is reported from `r7_tip.py`, not from
+`r7_probe_v2.py`. `verify_r7.py` recomputes the printed numbers from the per-run files.
 
 ## Re-running the experiments from the datasets
 

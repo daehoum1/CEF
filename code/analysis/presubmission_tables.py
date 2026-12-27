@@ -49,6 +49,14 @@ def emit(mrt):
    row += [f'{100*r.delta:.2f}'+r'\,$\pm$\,'+f'{100*r.seed_sd:.2f}',f'[{100*r.lower:.2f}, {100*r.upper:.2f}]']
   rows.append(row)
  tab(mrt,'tab_effects.tex',['Comparison','WikiArt difference','95\% interval','MP100k difference','95\% interval'],rows,'lrrrr')
+ # Macros so Section V-B can quote the interval evidence of Table tab:effects.
+ for ds,key in [('wikiart','Wiki'),('mp100k','Mp')]:
+  for m,mk in [('ZLaP','Zlap'),('DCLIP fusion','Dclip'),('CuPL fusion','Cupl'),('Branch selection','Branch'),('DCLIP+CuPL selector','Both')]:
+   r=u[(u.dataset==ds)&(u.comparator==m)].iloc[0]
+   mrt.M('PreCi'+key+mk+'Lo',f'{100*r.lower:.2f}');mrt.M('PreCi'+key+mk+'Hi',f'{100*r.upper:.2f}')
+   mrt.M('PreCi'+key+mk+'Delta',f'{100*r.delta:.2f}')
+ mrt.M('PreCiCount',str(int(len(u))))
+ mrt.M('PreCiMinLo',f'{100*u.lower.min():.2f}')
  # Convert diagnostic accuracy to percent, preserving four-decimal input precision.
  p=Path(mrt.OUT)/'tab_attribution.tex';s=p.read_text();import re
  s=re.sub(r'(0\.\d{4})\\,\$\\pm\$\\,(0\.\d{4})',lambda m:f'{100*float(m[1]):.2f}'+r'\,$\pm$\,'+f'{100*float(m[2]):.2f}',s);p.write_text(s)

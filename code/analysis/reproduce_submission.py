@@ -30,19 +30,29 @@ def main():
     # Table snapshots are called expected_tables/ in the code repository and
     # manuscript/ in the reproducibility archive.
     tables_dir='expected_tables' if (bundle/'expected_tables').is_dir() else 'manuscript'
-    for src,dst in [('results','results/supplementary'),('dictionaries/round3','assets/r3_dicts'),
+    for src,dst in [('results','results/supplementary'),('dictionaries/round3','assets/r3_dicts'),('dictionaries/round7','assets/r7_dicts'),
+                    ('dictionaries/named_references/generation_records','assets/r6_noname_records'),
                     ('splits','paper3/supplementary_material/splits'),(tables_dir,'paper3')]:
         shutil.copytree(bundle/src,output/dst,dirs_exist_ok=True)
     analysis=output/'analysis'
     analysis.mkdir()
     for p in (bundle/'results').glob('*.csv'):
         shutil.copy2(p,analysis/p.name)
+    # the named-reference scripts read these files from the project's own layout
+    named=bundle/'dictionaries/named_references'
+    place={'dictionary_stats.csv':'internal_unreported/artist_names/results/round3',
+           'concept_reference_audit.csv':'internal_unreported/artist_names/results/supplementary',
+           'removed_named_references.csv':'internal_unreported/artist_names/results/supplementary'}
+    for p in list(named.glob('*.csv'))+list(named.glob('*.json')):
+        dest=output/place.get(p.name,'analysis/r6_named_cache')
+        dest.mkdir(parents=True,exist_ok=True)
+        shutil.copy2(p,dest/p.name)
     scripts=bundle/'code/analysis'
     env=dict(os.environ,CEF_PROJECT_ROOT=str(output),PYTHONDONTWRITEBYTECODE='1')
     # Scripts whose inputs are large binary dumps kept out of the code repository.
     needs={'verify_final_qualitative.py':['results/supplementary/qualitative_final/wikiart_scores.npz']}
     skipped=[]
-    for script in ['make_review_tables.py','verify_review_claims.py','verify_r4.py','verify_hybrid.py','verify_final_qualitative.py','verify_current_cef.py','verify_presubmission.py']:
+    for script in ['make_review_tables.py','verify_review_claims.py','verify_r4.py','verify_hybrid.py','verify_final_qualitative.py','verify_current_cef.py','verify_presubmission.py','verify_r7.py']:
         missing=[r for r in needs.get(script,[]) if not (output/r).exists()]
         if missing:
             skipped.append((script,missing[0]))
